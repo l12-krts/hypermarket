@@ -1,0 +1,14 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlmodel>=0.0.22
+pydantic-settings>=2.4
+httpx>=0.27
+selectolax==0.3.21
+undetected-chromedriver>=3.5.5
+setuptools>=70          # undetected-chromedriver still imports distutils on Python 3.12
+apscheduler>=3.10,<4
+authlib>=1.3
+itsdangerous>=2.2
+pywebpush>=2.0
+cryptography>=42
+python-multipart>=0.0.9

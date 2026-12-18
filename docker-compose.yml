@@ -1,0 +1,30 @@
+# Portainer: Stacks → Add stack → "Repository" (this repo) or "Upload" this file, then set the
+# environment variables from .env.example in the stack's "Environment variables" section.
+services:
+  hypermarket:
+    build: .
+    image: hypermarket:latest
+    container_name: hypermarket
+    restart: unless-stopped
+    ports:
+      - "8420:8000"          # Umbrel already uses 80/443; open http://<pi>:8420 or put a tunnel in front
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      SESSION_SECRET: ${SESSION_SECRET}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8420}
+      CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:8420}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DEV_LOGIN: ${DEV_LOGIN:-false}
+      SCRAPE_TIME: ${SCRAPE_TIME:-06:00}
+      TIMEZONE: ${TIMEZONE:-Europe/Athens}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - hypermarket-data:/data   # SQLite database + generated push keys
+    shm_size: "512mb"            # Chromium needs more than Docker's 64 MB /dev/shm
+    mem_limit: 1500m             # one Chrome at a time; keeps the Pi responsive
+
+volumes:
+  hypermarket-data:

@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "krts.ui/tailwind.css";
+@import "allo-gr/tailwind.css"; /* Allo GR (the user's Greek fork of Allo), variable: weight · optical size · roundness */
+
+/*
+ * HyperMarket design tokens
+ * One accent (fresh green = savings), neutral warm greys, system font for a native feel.
+ * Light/dark follow the OS (the .dark class is set in index.html).
+ */
+:root {
+  --bg: #f4f5f2;
+  --card: #ffffff;
+  --card-2: #f9faf8;
+  --fg: #141614;
+  --muted: #5e655e;
+  --subtle: #8a918a;
+  --line: rgb(20 22 20 / 0.08);
+  --line-strong: rgb(20 22 20 / 0.14);
+  --accent: #15803d;          /* text & icons on light (AA on white) */
+  --accent-fill: #16a34a;     /* buttons, chips */
+  --accent-fill-pressed: #15803d;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3f5e8;
+  --danger: #c2410c;
+  --points: #7c3aed;          /* bonus points deals */
+  --points-soft: #efe7fd;
+  --bar: rgb(244 245 242 / 0.78);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+
+  /* Motion: strong custom curves (never ease-in for UI) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* krts.ui components pick up the accent */
+  --krts-primary: var(--accent-fill);
+  --krts-primary-hover: #15903f;
+  --krts-primary-pressed: var(--accent-fill-pressed);
+  --krts-primary-line: var(--accent-fill-pressed);
+  --krts-primary-fg: #ffffff;
+  --krts-focus: var(--accent-fill);
+  --krts-bg: var(--card);
+  --krts-overlay: var(--card);
+}
+
+:root.dark {
+  --bg: #0c0d0c;
+  --card: #171917;
+  --card-2: #1d201d;
+  --fg: #f1f3f0;
+  --muted: #a3aaa2;
+  --subtle: #7b827a;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --accent: #4ade80;
+  --accent-fill: #22c55e;
+  --accent-fill-pressed: #16a34a;
+  --accent-fg: #052e14;
+  --accent-soft: rgb(34 197 94 / 0.14);
+  --danger: #fb923c;
+  --points: #b794f6;
+  --points-soft: rgb(167 139 250 / 0.16);
+  --bar: rgb(12 13 12 / 0.72);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --krts-primary-fg: #052e14;
+  --krts-primary-hover: #2fd36a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-points: var(--points);
+  --color-points-soft: var(--points-soft);
+  --font-sans: "Allo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ease-out: var(--ease-out);
+  --ease-drawer: var(--ease-drawer);
+}
+
+/* ── Mobile-native baseline ─────────────────────────────────────────── */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  --allo-rond: 50; /* Allo's "friendly" roundness */
+  -webkit-font-smoothing: antialiased;
+}
+body { min-height: 100dvh; }
+input, textarea, select { font-size: 16px; } /* < 16px makes iOS zoom into the field */
+button, a, [role="button"], [role="tab"], label {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Press feedback for anything tappable: instant on pointer-down, snappy release */
+.pressable {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+.pressable:active { transform: scale(0.97); }
+
+.surface {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.bar-blur {
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Horizontal rails scroll natively with snap; the page keeps vertical panning */
+.rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+}
+.rail > * { scroll-snap-align: start; }
+
+/* Skeleton shimmer (linear: constant motion) */
+.skeleton {
+  background: linear-gradient(90deg, var(--card-2) 0%, var(--line) 40%, var(--card-2) 80%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 10px;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Entrance for list items, staggered with --i */
+.enter {
+  animation: enter 320ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 30ms);
+}
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: fade 200ms ease both; }
+  .pressable:active { transform: none; opacity: 0.7; }
+  .skeleton { animation: none; }
+}
+@keyframes fade { from { opacity: 0; } }
+
+/* Full-brightness barcode mode */
+.bright-mode { background: #fff; color: #000; }
