@@ -152,6 +152,24 @@ class AllowedEmail(SQLModel, table=True):
     added_at: datetime = Field(default_factory=utcnow)
 
 
+class ApiToken(SQLModel, table=True):
+    """A signed-in phone. Only the token's hash is stored."""
+
+    token_hash: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    created_at: datetime = Field(default_factory=utcnow)
+    last_used_at: datetime = Field(default_factory=utcnow)
+
+
+class NativeLoginCode(SQLModel, table=True):
+    """One-time code that hands a finished Google sign-in from the browser to the native app."""
+
+    code_hash: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id")
+    challenge: str
+    expires_at: datetime
+
+
 class WatchItem(SQLModel, table=True):
     __table_args__ = (UniqueConstraint("user_id", "product_id"),)
 
