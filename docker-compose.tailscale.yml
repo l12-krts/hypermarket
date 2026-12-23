@@ -1,0 +1,62 @@
+# HyperMarket + its own Tailscale machine with a public HTTPS address (Funnel). No router ports, no domain needed.
+# Portainer: Stacks > Add stack > Repository, compose path "docker-compose.tailscale.yml". Full steps: README.
+#
+# Environment variables to set in the stack:
+#   TS_AUTHKEY            Tailscale auth key (not ephemeral). Used only for the first start.
+#   TAILNET               your tailnet name, like tail1a2b3c.ts.net
+#   ADMIN_EMAIL           the Google account that manages the app
+#   SESSION_SECRET        a long random text
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+# Optional: TS_HOSTNAME (default hypermarket), SCRAPE_TIME, TIMEZONE, VAPID_*
+# The address becomes https://<TS_HOSTNAME>.<TAILNET>
+services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: hypermarket-tailscale
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY to a Tailscale auth key}
+      TS_HOSTNAME: ${TS_HOSTNAME:-hypermarket}
+      TS_AUTH_ONCE: "true"              # the saved login is reused after restarts
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"              # needs no extra privileges on the host
+      TS_SERVE_CONFIG: /config/serve.json
+      # $$ keeps the variable for Tailscale, which fills in this machine's own address.
+      SERVE_JSON: >-
+        {"TCP":{"443":{"HTTPS":true}},
+        "Web":{"$${TS_CERT_DOMAIN}:443":{"Handlers":{"/":{"Proxy":"http://hypermarket:8000"}}}},
+        "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":true}}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - mkdir -p /config && printf '%s' "$$SERVE_JSON" > /config/serve.json && exec /usr/local/bin/containerboot
+    volumes:
+      - tailscale-state:/var/lib/tailscale   # this machine's identity: deleting it means a new auth key
+
+  hypermarket:
+    build: .
+    image: hypermarket:latest
+    container_name: hypermarket
+    restart: unless-stopped
+    # No "ports": the app is reached only through Tailscale, and nothing is opened on the Pi itself.
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET to a long random text}
+      PUBLIC_URL: https://${TS_HOSTNAME:-hypermarket}.${TAILNET:?set TAILNET, like tail1a2b3c.ts.net}
+      CORS_ORIGINS: https://${TS_HOSTNAME:-hypermarket}.${TAILNET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DEV_LOGIN: "false"                # keep off: this address is public
+      SCRAPE_TIME: ${SCRAPE_TIME:-06:00}
+      TIMEZONE: ${TIMEZONE:-Europe/Athens}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - hypermarket-data:/data          # SQLite database + generated push keys
+    shm_size: "512mb"                   # Chromium needs more than Docker's 64 MB /dev/shm
+    mem_limit: 1500m                    # one Chrome at a time; keeps the Pi responsive
+
+volumes:
+  hypermarket-data:
+  tailscale-state:

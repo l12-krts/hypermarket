@@ -98,6 +98,28 @@ hostname to `http://<pi>:8420`) or **Tailscale** (Funnel/Serve). Set `PUBLIC_URL
 Memory: the compose file caps the container at 1.5 GB and gives Chromium a 512 MB `/dev/shm`. A full daily
 run takes a few minutes on a Pi 4/5.
 
+### With its own public address: Tailscale Funnel
+
+`docker-compose.tailscale.yml` runs HyperMarket next to its own Tailscale machine, which gives it a public https address such as
+`https://hypermarket.tail1a2b3c.ts.net`. No router ports, domain or tunnel app needed. Use it instead of `docker-compose.yml`.
+
+1. **Tailscale admin console** (login.tailscale.com):
+   - **DNS:** note the tailnet name (`….ts.net`), and turn on MagicDNS and **HTTPS Certificates**.
+   - **Access controls:** the policy must allow Funnel. Add this if there is no `funnel` entry yet:
+     `"nodeAttrs": [{"target": ["autogroup:member"], "attr": ["funnel"]}]`.
+     If your auth key has a tag, put that tag in `target` instead, like `["tag:web"]`.
+   - The auth key must not be *ephemeral*, or the machine disappears when it goes offline.
+2. **Google:** follow *Google sign-in* above, with `https://hypermarket.<tailnet name>` as `PUBLIC_URL`.
+3. **Portainer → Stacks → Add stack → Repository.** This repository is private, so turn on *Authentication* and use a GitHub token that
+   can read it. Compose path: `docker-compose.tailscale.yml`. Under **Environment variables** set `TS_AUTHKEY`, `TAILNET`, `ADMIN_EMAIL`,
+   `SESSION_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then deploy. The first build takes a while on a Pi.
+4. Open `https://hypermarket.<tailnet name>/api/health`: it should show `{"ok":true}`. The first visit can take a minute (certificate),
+   and a new public name up to 10 minutes to be found.
+5. In the Tailscale console, open the machine's menu → **Disable key expiry**, or the address stops working when the key expires.
+
+If the machine shows up as `hypermarket-1`, the name was taken: set `TS_HOSTNAME` to a free one and update the Google redirect address.
+Keep the `tailscale-state` volume: it holds the machine's identity.
+
 ### iPhone notes
 Web push on iOS works only for the installed app: Safari → Share → **Add to Home Screen**, then open
 HyperMarket from the home screen and turn notifications on in the **Παρακολουθώ** tab.
