@@ -49,7 +49,7 @@ class Settings(BaseSettings):
 
     # ── Serving ────────────────────────────────────────────────────────
     frontend_dist: Path = ROOT_DIR / "frontend" / "dist"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://localhost:8081"  # Vite and the Expo web preview
 
     @property
     def db_url(self) -> str:

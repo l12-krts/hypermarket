@@ -79,6 +79,9 @@ localhost, and only for emails on the access list (`ADMIN_EMAIL` is always allow
 3. Put the client id and secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, set `DEV_LOGIN=false`.
 4. Sign in as `ADMIN_EMAIL`, open **Ρυθμίσεις → Διαχείριση**, and add the emails of the people who may use the app.
 
+The native app (`mobile/`) uses the same Google client and access list, so nothing changes in Google Cloud. It only needs a
+server that includes `/api/auth/native/token`: update the stack before signing in on a phone.
+
 ## Deploy on the Raspberry Pi (Umbrel + Portainer)
 
 The `Dockerfile` builds one multi-arch image: the frontend is built and served by FastAPI, with Debian's
