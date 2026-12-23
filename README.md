@@ -116,15 +116,23 @@ of every saved card are remembered for that chain. The admin can also add or rem
 **Brightness:** browsers can't change screen brightness. Full-brightness mode shows a white full-screen
 barcode, keeps the screen awake and turns 1-D barcodes sideways. The Expo app can set the real brightness.
 
-## Expo app (planned)
+## Native app
 
-The native app is planned for later. Everything it needs is already behind the REST API in `backend/app/routers/`,
-and the TypeScript types in `frontend/src/lib/api.ts` can be shared. Plan:
+`mobile/` is the Expo app for iPhone and Android: Liquid Glass on iOS 26, Cover Flow wallet, same server and accounts as the web
+app. It is being built task by task; the design and plan are in `docs/superpowers/`.
 
-- **Auth:** `expo-auth-session` Google sign-in → add a small `POST /api/auth/google/token` endpoint that verifies the ID token and sets the same session (or returns a bearer token).
-- **Push:** Expo push tokens (`expo-notifications`) next to Web Push. Add an `ExpoPushToken` table and send through Expo's push service in `services/push.py`.
-- **Wallet:** `expo-brightness` for real full brightness, `expo-camera` barcode scanning, haptics on scan. Optionally Apple/Google Wallet passes.
-- **Motion:** port the springs in `frontend/src/lib/motion.ts` to Reanimated (`withSpring({ duration: 500, dampingRatio: … })`).
+**Builds** run on GitHub, so no Mac is needed:
+
+1. Once: repository **Settings → Secrets and variables → Actions → Variables** → `EXPO_PUBLIC_API_URL` = your server's https:// address.
+   It is built into the app, so changing it needs a new build.
+2. Push a tag: `ios-0.1` for iPhone, `android-0.1` for Android. After these files are on `main`, the **Actions** tab also has a button.
+3. Download `HyperMarket-iPhone` or `HyperMarket-Android` from the finished run (kept for 14 days) and unzip it.
+
+**Install:** on iPhone, open the `.ipa` with AltStore or SideStore, which signs it with your own Apple ID. With a free Apple ID it must
+be refreshed every 7 days, and push notifications aren't available. On Android, open the `.apk` and allow the install.
+What to try on the phone: `mobile/DEVICE-CHECKS.md`.
+
+**Development:** `cd mobile && npm ci && npm run web` shows a browser preview. Checks: `npm run typecheck` and `npm test`.
 
 ## Project layout
 

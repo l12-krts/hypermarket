@@ -31,3 +31,6 @@ Task 6: Ruling: the maths lives in pose.ts, not coverflow.ts — on Windows/macO
 Task 6: Ruling: render-cards.mjs loads CardArt through frontend's Vite, not esbuild (no longer installed there) — cost if wrong: none
 Task 6: note: preview checked swipe, flick, grab, both ends, side tap, one card, no cards; Reduce Motion covered by the maths test only, not seen on screen
 Task 6: complete (commits c2741f0..b0e7bf7, tests: bash -c 'cd mobile && npx tsc --noEmit && npx jest' → Ran all test suites.)
+Moved to a cloud session: work continues on branch native-app-n1rlnb (same commits as native-app).
+Task 7: dry runs pass — expo export for ios and android, prebuild for both (iOS entitlements empty, hypermarket:// scheme present). 53 app and 48 server tests pass on Linux. Prebuild only rewrites the android/ios scripts in package.json, on the build server.
+Task 7: steps 1-4 done (workflows, plugin, DEVICE-CHECKS.md, README). WAITING FOR THE USER: EXPO_PUBLIC_API_URL variable, server redeployed from native-app-n1rlnb, go-ahead for tags ios-0.1 and android-0.1. Task 8 starts only after the iPhone results.
