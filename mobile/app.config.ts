@@ -11,7 +11,11 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   icon: './assets/icon.png',
-  ios: { bundleIdentifier: id, supportsTablet: false },
+  ios: {
+    bundleIdentifier: id,
+    supportsTablet: false,
+    icon: { light: './assets/icon.png', dark: './assets/icon-dark.png', tinted: './assets/icon-tinted.png' },
+  },
   android: {
     package: id,
     adaptiveIcon: { foregroundImage: './assets/android-foreground.png', backgroundColor: '#16a34a' },

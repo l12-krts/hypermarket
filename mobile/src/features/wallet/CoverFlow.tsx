@@ -42,7 +42,15 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
   /** The card the row itself last reported, to tell its own changes from the parent's. */
   const reported = useRef(index);
 
+  /** Where the parent sent the row. It passes the cards on the way without reporting them. */
+  const sent = useSharedValue(-1);
+
   const goTo = (i: number) => { pos.value = withSpring(i, SNAP); };
+  const follow = (i: number) => {
+    reported.current = i;
+    sent.value = i;
+    goTo(i);
+  };
   const report = (i: number) => {
     if (i === reported.current) return;
     reported.current = i;
@@ -52,17 +60,18 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
 
   useAnimatedReaction(
     () => Math.min(last, Math.max(0, Math.round(pos.value))),
-    (now, before) => { if (before !== null && now !== before) scheduleOnRN(report, now); },
+    (now, before) => {
+      if (sent.value === now) sent.value = -1;
+      else if (sent.value === -1 && before !== null && now !== before) scheduleOnRN(report, now);
+    },
   );
   // Follow the parent: a new card was added, or the last one is gone.
   useEffect(() => {
     if (index > last) {
-      reported.current = last;
-      goTo(last);
+      follow(last);
       onIndexChange(last);
     } else if (index !== reported.current) {
-      reported.current = index;
-      goTo(index);
+      follow(index);
     }
   });
   useEffect(() => {
@@ -74,7 +83,12 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
     activeOffsetX: [-10, 10],
     failOffsetY: [-14, 14],
     // Touching the row stops it where it is; a finger that then does nothing lets it settle.
-    onBegin: () => { cancelAnimation(pos); },
+    onBegin: () => {
+      cancelAnimation(pos);
+      if (sent.value === -1) return;
+      sent.value = -1;
+      scheduleOnRN(report, Math.min(last, Math.max(0, Math.round(pos.value))));
+    },
     onActivate: (e) => {
       dragging.value = true;
       grabbed.value = pos.value + e.translationX / step;

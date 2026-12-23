@@ -32,11 +32,11 @@ export default function AddCard() {
   const { add } = useCardMutations();
   const [form, setForm] = useState<{ number: string; format: string } | null>(null);
 
-  const save = (card: { chain: string; number: string; format: string; label: string | null }, onError?: () => void) => {
+  const save = (card: { chain: string; number: string; format: string; label: string | null }, recognised = false, onError?: () => void) => {
     add.mutate(card, {
       onSuccess: () => {
         router.back();
-        toast(card.chain === 'other' ? t('wallet.added') : `${t('wallet.detected')}: ${name(card.chain)}`);
+        toast(recognised ? `${t('wallet.detected')}: ${name(card.chain)}` : t('wallet.added'));
       },
       onError: () => {
         toast(t('common.error'), 'warning');
@@ -47,11 +47,11 @@ export default function AddCard() {
   const scanned = async (number: string, type: string) => {
     const format = savedFormat(type);
     const chain = number.replace(/\s/g, '').length >= 6 ? await detect(number) : null;
-    if (chain) save({ chain, number, format, label: null }, () => setForm({ number, format }));
+    if (chain) save({ chain, number, format, label: null }, true, () => setForm({ number, format }));
     else setForm({ number, format });
   };
 
-  if (form) return <Form {...form} busy={add.isPending} onSave={save} onClose={() => router.back()} />;
+  if (form) return <Form {...form} busy={add.isPending} onSave={(card) => save(card)} onClose={() => router.back()} />;
   return (
     <Scanner
       title={t('wallet.add')}

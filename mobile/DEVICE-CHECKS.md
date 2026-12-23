@@ -32,4 +32,28 @@ With a free Apple ID the app stops opening after 7 days unless AltStore or SideS
 - [ ] Cards never cut through each other
 - [ ] Swiping stays smooth at full speed
 
-Home, Deals, List and Search are mostly empty in this build. A page too short to scroll can't show the bar shrinking: write "can't tell".
+## Every screen
+
+**Home, deals, search**
+- [ ] A product opens as a half-height sheet and pulls up to full screen
+- [ ] A flyer grows out of its cover; pinch and double tap zoom into a page
+- [ ] The keyboard lifts the search field
+
+**Camera and cards**
+- [ ] Scanning a pack opens its prices
+- [ ] Scanning a loyalty card recognises the shop
+- [ ] Full brightness: the screen lights up, and goes back after closing, switching app and locking
+- [ ] Holding the bin deletes a card, a short tap doesn't
+- [ ] The wallet opens in airplane mode
+- [ ] One real card scanned at a checkout
+
+**List**
+- [ ] Ticked items travel to the bottom; swiping left deletes
+- [ ] The phone vibrates lightly on ticks and card changes
+
+**Alerts**
+- [ ] Settings > Check in the background asks for permission
+- [ ] An alert arrives overnight, and tapping it opens the product
+
+**Comfort**
+- [ ] Largest text size, screen reader, Reduce Motion, Reduce Transparency, dark mode

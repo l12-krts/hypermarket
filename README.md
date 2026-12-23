@@ -155,7 +155,8 @@ app. It is being built task by task; the design and plan are in `docs/superpower
 be refreshed every 7 days, and push notifications aren't available. On Android, open the `.apk` and allow the install.
 What to try on the phone: `mobile/DEVICE-CHECKS.md`.
 
-**Development:** `cd mobile && npm ci && npm run web` shows a browser preview. Checks: `npm run typecheck` and `npm test`.
+**Development:** `cd mobile && npm ci && npm run web` shows a browser preview; `python mobile/scripts/preview-api.py --sample` is a server
+with made-up products for it. The **Android check** action runs the real app in an emulator and prints screenshots. Checks: `npm run typecheck` and `npm test`.
 
 ## Project layout
 

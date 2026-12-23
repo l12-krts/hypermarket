@@ -35,3 +35,13 @@ Moved to a cloud session: work continues on branch native-app-n1rlnb (same commi
 Task 7: dry runs pass — expo export for ios and android, prebuild for both (iOS entitlements empty, hypermarket:// scheme present). 53 app and 48 server tests pass on Linux. Prebuild only rewrites the android/ios scripts in package.json, on the build server.
 Task 7: steps 1-4 done (workflows, plugin, DEVICE-CHECKS.md, README). WAITING FOR THE USER: EXPO_PUBLIC_API_URL variable, server redeployed from native-app-n1rlnb, go-ahead for tags ios-0.1 and android-0.1. Task 8 starts only after the iPhone results.
 Server: not deployed before; the user asked for a Portainer stack with Tailscale Funnel → docker-compose.tailscale.yml + README section. Tested with a dummy key: both containers start, survive single restarts, dev login off, no host ports. Not testable here: the real Funnel, the arm64 build. EXPO_PUBLIC_API_URL will be https://<TS_HOSTNAME>.<TAILNET>.
+Moved: the app is developed on main of the public repository l12-krts/hypermarket; the server still runs from the private one.
+Builds: iPhone on the macos-26-intel runner (no capacity for the other); started with workflow_dispatch, not tags.
+First Android build: the user saw white screens (the screens of T10-T16 were still placeholders), icons off centre and no animations. Tasks 8-16 were then built together, straight from the prototype.
+Tasks 8-16: Ruling: iPhone keeps the system tab bar and zoom, Android gets the prototype's own — native feel on each — cost if wrong: AppTabs.ios.tsx and canZoom
+Tasks 8-16: Ruling: Android icons are drawn (SVG), because the symbol font sat off centre — cost if wrong: Icon.tsx
+Tasks 8-16: Ruling: Android glass is a near-solid surface with a shadow, no blur — smooth on every phone — cost if wrong: Glass.tsx
+Tasks 8-16: Ruling: the price chart shows the lowest price across shops, as in the prototype — cost if wrong: one component
+Tasks 8-16: Ruling: full brightness is an overlay inside the wallet, not a page, so the barcode itself can travel — cost if wrong: none
+Tasks 8-16: Ruling: entrance animations use shared values, not Reanimated's entering= — those misplaced rows in the preview — cost if wrong: Enter.tsx
+Tasks 8-16: checked: 82 app tests, tsc, both exports, preview screenshots in light and dark (390 and 375 px) against the prototype.
