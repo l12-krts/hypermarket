@@ -124,6 +124,10 @@ def main(apk: str) -> None:
         w, h = size
         film("04-swipe-cards", f"input swipe {int(w * .8)} {int(h * .36)} {int(w * .3)} {int(h * .36)} 180")
         shot("04b-after-swipe")
+        for ms in (350, 700):
+            sh(f"input swipe {int(w * .8)} {int(h * .36)} {int(w * .3)} {int(h * .36)} {ms}")
+            time.sleep(2)
+            shot(f"04c-after-{ms}ms-swipe")
         film("05-card-rises", f"input tap {w // 2} {int(h * .36)}")
         shot("06-barcode")
         tap("Πλήρης φωτεινότητα", 2, last=True)
