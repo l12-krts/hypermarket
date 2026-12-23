@@ -45,3 +45,5 @@ Tasks 8-16: Ruling: the price chart shows the lowest price across shops, as in t
 Tasks 8-16: Ruling: full brightness is an overlay inside the wallet, not a page, so the barcode itself can travel — cost if wrong: none
 Tasks 8-16: Ruling: entrance animations use shared values, not Reanimated's entering= — those misplaced rows in the preview — cost if wrong: Enter.tsx
 Tasks 8-16: checked: 82 app tests, tsc, both exports, preview screenshots in light and dark (390 and 375 px) against the prototype.
+Android check (emulator, build 2f44cd9..b455181): sign-in, Home, wallet, barcode, full brightness, alerts, watching, deals, points, flyers, list, optimizer, search with keyboard, product sheet and dark Home all work. Found: a quick swipe between cards snapped back (fixed), card art blank for a moment (now its colour).
+Not seen on Android: camera, real brightness, haptics, background alerts, smoothness (the emulator has no graphics chip). Left for later: flyer covers can be blank for a moment while they grow; the server stack could move to the public repository.

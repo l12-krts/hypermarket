@@ -15,6 +15,9 @@ import { Press } from '@/ui/Pressable';
 import { CardFace } from './CardFace';
 import { CARD_RATIO, cardPose, cardWidth, PERSPECTIVE, rubber, snapTarget } from './pose';
 
+/** How far a finger moves before it counts as a drag. */
+const SLOP = 10;
+
 export type CoverFlowProps = {
   cards: Card[];
   index: number;
@@ -80,7 +83,7 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
 
   const pan = usePanGesture({
     enabled: selectedId === null && count > 1,
-    activeOffsetX: [-10, 10],
+    activeOffsetX: [-SLOP, SLOP],
     failOffsetY: [-14, 14],
     // Touching the row stops it where it is; a finger that then does nothing lets it settle.
     onBegin: () => {
@@ -91,7 +94,8 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
     },
     onActivate: (e) => {
       dragging.value = true;
-      grabbed.value = pos.value + e.translationX / step;
+      // Only the few points it took to notice the drag are left out. A quick swipe has already gone further by now.
+      grabbed.value = pos.value + Math.min(SLOP, Math.max(-SLOP, e.translationX)) / step;
     },
     onUpdate: (e) => { pos.value = rubber(grabbed.value - e.translationX / step, count); },
     onDeactivate: (e) => {
