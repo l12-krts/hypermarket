@@ -41,6 +41,7 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
   const own = useSharedValue(selectedId === null ? 0 : 1);
   const selected = raised ?? own;
   const grabbed = useSharedValue(0);
+  const touchedX = useSharedValue(0);
   const dragging = useSharedValue(false);
   /** The card the row itself last reported, to tell its own changes from the parent's. */
   const reported = useRef(index);
@@ -86,21 +87,25 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, r
     activeOffsetX: [-SLOP, SLOP],
     failOffsetY: [-14, 14],
     // Touching the row stops it where it is; a finger that then does nothing lets it settle.
-    onBegin: () => {
+    onBegin: (e) => {
       cancelAnimation(pos);
+      touchedX.value = e.absoluteX;
       if (sent.value === -1) return;
       sent.value = -1;
       scheduleOnRN(report, Math.min(last, Math.max(0, Math.round(pos.value))));
     },
     onActivate: (e) => {
       dragging.value = true;
-      // Only the few points it took to notice the drag are left out. A quick swipe has already gone further by now.
-      grabbed.value = pos.value + Math.min(SLOP, Math.max(-SLOP, e.translationX)) / step;
+      // Android counts movement from here on, and a quick swipe is already well on its way: count from the touch,
+      // leaving out only the few points it takes to notice a drag.
+      touchedX.value += Math.min(SLOP, Math.max(-SLOP, e.absoluteX - touchedX.value));
+      grabbed.value = pos.value;
     },
-    onUpdate: (e) => { pos.value = rubber(grabbed.value - e.translationX / step, count); },
+    onUpdate: (e) => { pos.value = rubber(grabbed.value - (e.absoluteX - touchedX.value) / step, count); },
     onDeactivate: (e) => {
       const v = -e.velocityX / step;
-      pos.value = withSpring(snapTarget(pos.value, v, count), { ...SNAP, velocity: v });
+      const at = rubber(grabbed.value - (e.absoluteX - touchedX.value) / step, count);
+      pos.value = withSpring(snapTarget(at, v, count), { ...SNAP, velocity: v });
     },
     onFinalize: () => {
       if (!dragging.value) pos.value = withSpring(snapTarget(pos.value, 0, count), SNAP);
