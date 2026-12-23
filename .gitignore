@@ -25,3 +25,6 @@ mobile/.expo/
 mobile/ios/
 mobile/android/
 mobile/dist/
+
+# Saved shop pages belong to the shops: never in this public copy
+backend/tests/fixtures/
