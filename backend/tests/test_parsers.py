@@ -13,6 +13,8 @@ FX = Path(__file__).parent / "fixtures"
 
 
 def load(name: str) -> str:
+    if not (FX / name).exists():  # the public copy leaves the shops' saved pages out
+        pytest.skip(f"{name} is not in this copy")
     return (FX / name).read_text(encoding="utf-8")
 
 

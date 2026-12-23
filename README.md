@@ -49,7 +49,8 @@ same site, and they stop on 403/429 instead of retrying. **Admin → Sources** s
 
 When a site changes its HTML, re-save its page into `backend/tests/fixtures/` and run the tests:
 `python scripts/capture.py URL tests/fixtures/x.html` for Chrome-rendered sites, plain HTTP for the others.
-Then fix the parser until `pytest` passes.
+Then fix the parser until `pytest` passes. The saved pages belong to the shops, so the public copy of this repository leaves them out
+and skips the tests that read them.
 
 ## Run locally (Windows dev)
 
@@ -110,8 +111,8 @@ run takes a few minutes on a Pi 4/5.
      If your auth key has a tag, put that tag in `target` instead, like `["tag:web"]`.
    - The auth key must not be *ephemeral*, or the machine disappears when it goes offline.
 2. **Google:** follow *Google sign-in* above, with `https://hypermarket.<tailnet name>` as `PUBLIC_URL`.
-3. **Portainer → Stacks → Add stack → Repository.** This repository is private, so turn on *Authentication* and use a GitHub token that
-   can read it. Compose path: `docker-compose.tailscale.yml`. Under **Environment variables** set `TS_AUTHKEY`, `TAILNET`, `ADMIN_EMAIL`,
+3. **Portainer → Stacks → Add stack → Repository.** If the repository is private, turn on *Authentication* and use a GitHub
+   token that can read it. Compose path: `docker-compose.tailscale.yml`. Under **Environment variables** set `TS_AUTHKEY`, `TAILNET`, `ADMIN_EMAIL`,
    `SESSION_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then deploy. The first build takes a while on a Pi.
 4. Open `https://hypermarket.<tailnet name>/api/health`: it should show `{"ok":true}`. The first visit can take a minute (certificate),
    and a new public name up to 10 minutes to be found.
