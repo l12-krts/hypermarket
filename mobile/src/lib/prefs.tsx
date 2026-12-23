@@ -29,6 +29,9 @@ function parse(raw: string | null): Saved {
   }
 }
 
+/** The language, for code that runs without a screen. */
+export const savedLang = async (): Promise<Lang> => parse(await AsyncStorage.getItem(KEY).catch(() => null)).lang;
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Saved | null>(null);
 

@@ -11,3 +11,10 @@ jest.mock('expo-secure-store', () => ({
 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-notifications', () => ({
+  scheduleNotificationAsync: jest.fn(async () => ''), setNotificationHandler: jest.fn(), setNotificationChannelAsync: jest.fn(),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true })), useLastNotificationResponse: () => null, clearLastNotificationResponse: jest.fn(),
+  AndroidImportance: { DEFAULT: 3 },
+}));
+jest.mock('expo-background-task', () => ({ registerTaskAsync: jest.fn(), unregisterTaskAsync: jest.fn(), BackgroundTaskResult: { Success: 1, Failed: 2 } }));
+jest.mock('expo-task-manager', () => ({ defineTask: jest.fn(), isTaskRegisteredAsync: jest.fn(async () => false) }));

@@ -21,10 +21,15 @@ const config: ExpoConfig = {
     './plugins/withoutPushEntitlement', // must stay first
     'expo-router',
     ['expo-splash-screen', {
-      image: './assets/splash.png', imageWidth: 120, backgroundColor: '#f4f5f2', dark: { backgroundColor: '#0c0d0c' },
+      image: './assets/splash.png', imageWidth: 120, backgroundColor: '#f2f3f0', dark: { backgroundColor: '#0b0c0b' },
     }],
     'expo-secure-store',
     'expo-web-browser',
+    ['expo-camera', {
+      cameraPermission: 'Η κάμερα διαβάζει τα barcode των προϊόντων και των καρτών σου.', microphonePermission: false, recordAudioAndroid: false,
+    }],
+    'expo-notifications',
+    'expo-background-task',
   ],
 };
 

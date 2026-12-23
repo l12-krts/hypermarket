@@ -7,7 +7,7 @@ import { TopBar } from './TopBar';
 jest.mock('expo-router', () => {
   const Link = ({ children }: { children: React.ReactNode }) => children;
   Link.AppleZoom = Link;
-  return { Link };
+  return { Link, useRouter: () => ({}) };
 });
 
 const show = async (unread: number) => {

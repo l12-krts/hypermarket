@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useI18n } from '@/lib/i18n';
 import { useChains } from '@/lib/queries';
 import type { Card } from '@/lib/types';
-import { MOVE, SNAP } from '@/theme/motion';
+import { SNAP, spring } from '@/theme/motion';
 import { Empty } from '@/ui/Empty';
 import { Press } from '@/ui/Pressable';
 import { CardFace } from './CardFace';
@@ -21,9 +21,11 @@ export type CoverFlowProps = {
   onIndexChange(index: number): void;
   selectedId: number | null;
   onSelect(id: number): void;
+  /** 0 to 1 while the centre card rises. Pass one in to move other things with it. */
+  raised?: SharedValue<number>;
 };
 
-export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect }: CoverFlowProps) {
+export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect, raised }: CoverFlowProps) {
   const { t } = useI18n();
   const { map } = useChains();
   const reduced = useReducedMotion();
@@ -33,7 +35,8 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect }:
   const step = 0.62 * cw; // how far the finger moves per card
 
   const pos = useSharedValue(Math.min(index, last));
-  const selected = useSharedValue(selectedId === null ? 0 : 1);
+  const own = useSharedValue(selectedId === null ? 0 : 1);
+  const selected = raised ?? own;
   const grabbed = useSharedValue(0);
   const dragging = useSharedValue(false);
   /** The card the row itself last reported, to tell its own changes from the parent's. */
@@ -63,7 +66,7 @@ export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect }:
     }
   });
   useEffect(() => {
-    selected.value = withSpring(selectedId === null ? 0 : 1, MOVE);
+    selected.value = withSpring(selectedId === null ? 0 : 1, spring(selectedId === null ? 0.38 : 0.46));
   }, [selectedId, selected]);
 
   const pan = usePanGesture({
@@ -143,7 +146,7 @@ function FlowCard({ card, i, cw, pos, selected, reduced, inert, onPress }: {
   const shade = useAnimatedStyle(() => ({ opacity: cardPose(i, pos.value, selected.value, cw, reduced).shade }));
   return (
     <Animated.View style={[styles.card, style]} pointerEvents={inert ? 'none' : 'auto'}>
-      <Press testID={`card-${card.id}`} onPress={onPress}>
+      <Press to={0.98} testID={`card-${card.id}`} onPress={onPress}>
         <CardFace chain={card.chain} label={card.label} number={card.number} width={cw} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { borderRadius: (14 * cw) / 340 }, shade]} />
       </Press>
@@ -152,6 +155,6 @@ function FlowCard({ card, i, cw, pos, selected, reduced, inert, onPress }: {
 }
 
 const styles = StyleSheet.create({
-  card: { position: 'absolute', top: 0 },
+  card: { position: 'absolute', top: 0, borderRadius: 14, boxShadow: '0 18px 36px -10px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2)' },
   shade: { backgroundColor: '#000000' },
 });

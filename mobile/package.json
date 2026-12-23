@@ -8,22 +8,29 @@
     "@tanstack/query-async-storage-persister": "^5.108.9",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-query-persist-client": "^5.108.9",
+    "bwip-js": "^4.11.4",
     "expo": "~58.1.5",
+    "expo-background-task": "~58.0.16",
+    "expo-brightness": "~58.0.3",
+    "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-keep-awake": "~58.0.4",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-network": "~58.0.6",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
     "expo-secure-store": "~58.0.4",
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.17",
     "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -34,6 +41,7 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4",
+    "react-native-webview": "^14.0.1",
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
@@ -63,7 +71,8 @@
     ],
     "resolver": "react-native-reanimated/jest/resolver.js",
     "moduleNameMapper": {
-      "^\\./installUIRuntimeBindings$": "react-native-gesture-handler/src/handlers/gestures/installUIRuntimeBindings.web.ts"
+      "^\\./installUIRuntimeBindings$": "react-native-gesture-handler/src/handlers/gestures/installUIRuntimeBindings.web.ts",
+      "^bwip-js/generic$": "<rootDir>/node_modules/bwip-js/dist/bwip-js-node.js"
     }
   }
 }

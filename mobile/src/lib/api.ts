@@ -16,6 +16,7 @@ let token: string | null = null;
 let signedOut = () => {};
 
 export const setToken = (t: string | null) => { token = t; };
+export const hasToken = () => token !== null;
 export const onSignedOut = (cb: () => void) => { signedOut = cb; };
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {

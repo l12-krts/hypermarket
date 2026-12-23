@@ -17,41 +17,36 @@ function useReduceTransparency() {
   return reduced;
 }
 
-/** The floating-control surface: Liquid Glass on iOS 26 and later, solid everywhere else. Never use it for content. */
-export function Glass({ interactive, style, children, ...rest }: ViewProps & { interactive?: boolean }) {
+/** The floating-control surface: Liquid Glass on iOS 26 and later, a bright solid one everywhere else. Never use it for content. */
+export function Glass({ interactive, onDark, style, children, ...rest }: ViewProps & { interactive?: boolean; onDark?: boolean }) {
   const { c, dark } = useTheme();
   const reduced = useReduceTransparency();
   if (!reduced && isLiquidGlassAvailable() && isGlassEffectAPIAvailable()) {
     return (
-      <GlassView {...rest} style={style} isInteractive={interactive} colorScheme={dark ? 'dark' : 'light'}>
+      <GlassView {...rest} style={style} isInteractive={interactive} colorScheme={dark || onDark ? 'dark' : 'light'}>
         {children}
       </GlassView>
     );
   }
-  return (
-    <View
-      testID="solid"
-      {...rest}
-      style={[{ backgroundColor: c.card, borderWidth: StyleSheet.hairlineWidth, borderColor: c.lineStrong }, style]}
-    >
-      {children}
-    </View>
-  );
+  const surface = onDark
+    ? { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.25)' }
+    : { backgroundColor: c.glass, borderColor: c.glassEdge, boxShadow: '0 6px 22px rgba(0,0,0,0.13)' };
+  return <View testID="solid" {...rest} style={[{ borderWidth: 1 }, surface, style]}>{children}</View>;
 }
 
 export type GlassButtonProps = Omit<PressableProps, 'style' | 'children'> & {
-  icon: IconName; label: string; size?: number; badge?: string; style?: StyleProp<ViewStyle>;
+  icon: IconName; label: string; size?: number; badge?: string; onDark?: boolean; color?: string; style?: StyleProp<ViewStyle>;
 };
 
-export function GlassButton({ icon, label, size = 44, badge, style, ...rest }: GlassButtonProps) {
+export function GlassButton({ icon, label, size = 46, badge, onDark, color, style, ...rest }: GlassButtonProps) {
   const { c } = useTheme();
   return (
-    <Press accessibilityLabel={label} accessibilityValue={badge ? { text: badge } : undefined} {...rest} style={[{ width: size, height: size }, style]}>
-      <Glass interactive style={[styles.circle, { borderRadius: size / 2 }]}>
-        <Icon name={icon} size={Math.round(size * 0.46)} />
+    <Press to={1.1} accessibilityLabel={label} accessibilityValue={badge ? { text: badge } : undefined} {...rest} style={[{ width: size, height: size }, style]}>
+      <Glass interactive onDark={onDark} style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
+        <Icon name={icon} size={Math.round(size * 0.48)} color={color ?? (onDark ? '#ffffff' : c.fg)} />
       </Glass>
       {badge && (
-        <View style={[styles.badge, { backgroundColor: c.danger, borderColor: c.bg }]}>
+        <View style={[styles.badge, { backgroundColor: c.badge }]}>
           <Txt maxFontSizeMultiplier={1.2} weight="700" color="#ffffff" style={styles.count}>{badge}</Txt>
         </View>
       )}
@@ -60,10 +55,10 @@ export function GlassButton({ icon, label, size = 44, badge, style, ...rest }: G
 }
 
 const styles = StyleSheet.create({
-  circle: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  circle: { alignItems: 'center', justifyContent: 'center' },
   badge: {
-    position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, borderWidth: 2,
-    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
+    position: 'absolute', top: -2, right: -2, minWidth: 19, height: 19, borderRadius: 10,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5,
   },
-  count: { fontSize: 11, lineHeight: 14 },
+  count: { fontSize: 12, lineHeight: 16, includeFontPadding: false },
 });
