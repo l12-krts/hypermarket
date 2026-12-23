@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: id, supportsTablet: false },
   android: {
     package: id,
-    adaptiveIcon: { foregroundImage: './assets/android-foreground.png', backgroundColor: '#22b35d' },
+    adaptiveIcon: { foregroundImage: './assets/android-foreground.png', backgroundColor: '#16a34a' },
   },
   web: { bundler: 'metro', output: 'single' },
   plugins: [

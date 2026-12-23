@@ -1,0 +1,5 @@
+/* Local web preview only: tabs at the bottom, as on the phone. */
+[role='tablist'][aria-label='Main'] {
+  top: auto;
+  bottom: 20px;
+}

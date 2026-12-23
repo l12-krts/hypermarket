@@ -9,6 +9,7 @@ export const el = {
   'tab.wallet': 'Κάρτες',
   'tab.list': 'Λίστα',
   'tab.watch': 'Παρακολουθώ',
+  'tab.search': 'Αναζήτηση',
 
   'home.title': 'Τι ψάχνεις;',
   'home.search': 'Γάλα, καφές, χαρτί υγείας…',
@@ -158,6 +159,7 @@ export const en: Record<TKey, string> = {
   'tab.wallet': 'Cards',
   'tab.list': 'List',
   'tab.watch': 'Watching',
+  'tab.search': 'Search',
   'home.title': 'What are you looking for?',
   'home.search': 'Milk, coffee, toilet paper…',
   'home.scan': 'Scan barcode',

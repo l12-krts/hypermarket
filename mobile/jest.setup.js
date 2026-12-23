@@ -8,3 +8,6 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k, v) => void mockSecure.set(k, v)),
   deleteItemAsync: jest.fn(async (k) => void mockSecure.delete(k)),
 }));
+
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));

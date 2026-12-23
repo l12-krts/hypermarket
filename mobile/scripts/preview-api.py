@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix="hypermarket-preview-", ignore_cleanup_e
         "DATABASE_URL": f"sqlite:///{(Path(tmp) / 'hypermarket.db').as_posix()}",
         "SCHEDULER_ENABLED": "false",
         "DEV_LOGIN": "true",
+        "ADMIN_EMAIL": "preview@hypermarket.local",  # test account, exists only in this copy
         "PUBLIC_URL": "http://localhost:8081",
         "CORS_ORIGINS": "http://localhost:8081",
     })
