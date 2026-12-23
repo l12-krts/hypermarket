@@ -58,8 +58,12 @@
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
+      "react-native-gesture-handler/jestSetup.js",
       "./jest.setup.js"
     ],
-    "resolver": "react-native-reanimated/jest/resolver.js"
+    "resolver": "react-native-reanimated/jest/resolver.js",
+    "moduleNameMapper": {
+      "^\\./installUIRuntimeBindings$": "react-native-gesture-handler/src/handlers/gestures/installUIRuntimeBindings.web.ts"
+    }
   }
 }

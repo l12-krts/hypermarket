@@ -1,0 +1,157 @@
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef } from 'react';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  cancelAnimation, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { useI18n } from '@/lib/i18n';
+import { useChains } from '@/lib/queries';
+import type { Card } from '@/lib/types';
+import { MOVE, SNAP } from '@/theme/motion';
+import { Empty } from '@/ui/Empty';
+import { Press } from '@/ui/Pressable';
+import { CardFace } from './CardFace';
+import { CARD_RATIO, cardPose, cardWidth, PERSPECTIVE, rubber, snapTarget } from './pose';
+
+export type CoverFlowProps = {
+  cards: Card[];
+  index: number;
+  onIndexChange(index: number): void;
+  selectedId: number | null;
+  onSelect(id: number): void;
+};
+
+export function CoverFlow({ cards, index, onIndexChange, selectedId, onSelect }: CoverFlowProps) {
+  const { t } = useI18n();
+  const { map } = useChains();
+  const reduced = useReducedMotion();
+  const cw = cardWidth(useWindowDimensions().width);
+  const count = cards.length;
+  const last = Math.max(0, count - 1);
+  const step = 0.62 * cw; // how far the finger moves per card
+
+  const pos = useSharedValue(Math.min(index, last));
+  const selected = useSharedValue(selectedId === null ? 0 : 1);
+  const grabbed = useSharedValue(0);
+  const dragging = useSharedValue(false);
+  /** The card the row itself last reported, to tell its own changes from the parent's. */
+  const reported = useRef(index);
+
+  const goTo = (i: number) => { pos.value = withSpring(i, SNAP); };
+  const report = (i: number) => {
+    if (i === reported.current) return;
+    reported.current = i;
+    if (Platform.OS !== 'web') Haptics.selectionAsync();
+    onIndexChange(i);
+  };
+
+  useAnimatedReaction(
+    () => Math.min(last, Math.max(0, Math.round(pos.value))),
+    (now, before) => { if (before !== null && now !== before) scheduleOnRN(report, now); },
+  );
+  // Follow the parent: a new card was added, or the last one is gone.
+  useEffect(() => {
+    if (index > last) {
+      reported.current = last;
+      goTo(last);
+      onIndexChange(last);
+    } else if (index !== reported.current) {
+      reported.current = index;
+      goTo(index);
+    }
+  });
+  useEffect(() => {
+    selected.value = withSpring(selectedId === null ? 0 : 1, MOVE);
+  }, [selectedId, selected]);
+
+  const pan = usePanGesture({
+    enabled: selectedId === null && count > 1,
+    activeOffsetX: [-10, 10],
+    failOffsetY: [-14, 14],
+    // Touching the row stops it where it is; a finger that then does nothing lets it settle.
+    onBegin: () => { cancelAnimation(pos); },
+    onActivate: (e) => {
+      dragging.value = true;
+      grabbed.value = pos.value + e.translationX / step;
+    },
+    onUpdate: (e) => { pos.value = rubber(grabbed.value - e.translationX / step, count); },
+    onDeactivate: (e) => {
+      const v = -e.velocityX / step;
+      pos.value = withSpring(snapTarget(pos.value, v, count), { ...SNAP, velocity: v });
+    },
+    onFinalize: () => {
+      if (!dragging.value) pos.value = withSpring(snapTarget(pos.value, 0, count), SNAP);
+      dragging.value = false;
+    },
+  });
+
+  if (!count) return <Empty icon="wallet" title={t('wallet.empty')} hint={t('wallet.emptyHint')} />;
+
+  const at = Math.min(index, last);
+  const nameOf = (c: Card) => c.label || map[c.chain]?.name || t('wallet.card');
+  const height = cw / CARD_RATIO;
+  return (
+    <GestureDetector gesture={pan}>
+      <View
+        style={{ height, alignItems: 'center' }}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={t('wallet.title')}
+        accessibilityHint={t('wallet.tapToShow')}
+        accessibilityValue={{ text: t('wallet.position', { name: nameOf(cards[at]), n: at + 1, total: count }) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
+        onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+          if (actionName === 'increment') goTo(Math.min(last, at + 1));
+          else if (actionName === 'decrement') goTo(Math.max(0, at - 1));
+          else onSelect(cards[at].id);
+        }}
+      >
+        {cards.map((card, i) => (
+          <FlowCard
+            key={card.id}
+            card={card}
+            i={i}
+            cw={cw}
+            pos={pos}
+            selected={selected}
+            reduced={reduced}
+            inert={selectedId !== null && i !== at}
+            onPress={() => (i === at ? onSelect(card.id) : goTo(i))}
+          />
+        ))}
+      </View>
+    </GestureDetector>
+  );
+}
+
+function FlowCard({ card, i, cw, pos, selected, reduced, inert, onPress }: {
+  card: Card; i: number; cw: number; pos: SharedValue<number>; selected: SharedValue<number>;
+  reduced: boolean; inert: boolean; onPress(): void;
+}) {
+  const style = useAnimatedStyle(() => {
+    const p = cardPose(i, pos.value, selected.value, cw, reduced);
+    return {
+      opacity: p.opacity,
+      zIndex: p.zIndex,
+      transform: [
+        { perspective: PERSPECTIVE }, { translateX: p.x }, { translateY: p.y }, { scale: p.scale }, { rotateY: `${p.rotateY}deg` },
+      ],
+    };
+  });
+  const shade = useAnimatedStyle(() => ({ opacity: cardPose(i, pos.value, selected.value, cw, reduced).shade }));
+  return (
+    <Animated.View style={[styles.card, style]} pointerEvents={inert ? 'none' : 'auto'}>
+      <Press testID={`card-${card.id}`} onPress={onPress}>
+        <CardFace chain={card.chain} label={card.label} number={card.number} width={cw} />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { borderRadius: (14 * cw) / 340 }, shade]} />
+      </Press>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { position: 'absolute', top: 0 },
+  shade: { backgroundColor: '#000000' },
+});

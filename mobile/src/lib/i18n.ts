@@ -88,6 +88,8 @@ export const el = {
   'wallet.deleted': 'Η κάρτα διαγράφηκε',
   'wallet.format': 'Τύπος barcode',
   'wallet.tapToShow': 'Πάτα μια κάρτα για να δείξεις το barcode',
+  'wallet.position': '{name}, {n} από {total}',
+  'wallet.card': 'Κάρτα',
 
   'scan.permission': 'Χρειάζεται πρόσβαση στην κάμερα',
   'scan.noCamera': 'Η κάμερα δεν είναι διαθέσιμη. Πληκτρολόγησε τον αριθμό.',
@@ -233,6 +235,8 @@ export const en: Record<TKey, string> = {
   'wallet.deleted': 'Card deleted',
   'wallet.format': 'Barcode type',
   'wallet.tapToShow': 'Tap a card to show its barcode',
+  'wallet.position': '{name}, {n} of {total}',
+  'wallet.card': 'Card',
   'scan.permission': 'Camera access is needed',
   'scan.noCamera': 'No camera available. Type the number instead.',
   'scan.product': 'Scan a product',
