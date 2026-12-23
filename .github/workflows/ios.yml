@@ -1,0 +1,70 @@
+# Builds an unsigned iPhone app. AltStore or SideStore signs it with your own Apple ID when you install it.
+name: iPhone app
+
+on:
+  workflow_dispatch: # the button appears once this file is on the default branch; until then push a tag
+    inputs:
+      variant:
+        description: development loads its code from a computer and installs next to the real app
+        type: choice
+        options: [release, development]
+        default: release
+  push:
+    tags: ['ios-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      APP_VARIANT: ${{ inputs.variant || 'release' }}
+      CONFIGURATION: ${{ inputs.variant == 'development' && 'Debug' || 'Release' }}
+    steps:
+      - name: Check the server address
+        working-directory: .
+        run: |
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::Set the repository variable EXPO_PUBLIC_API_URL to the server's https:// address (Settings > Secrets and variables > Actions > Variables)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - if: env.APP_VARIANT == 'development'
+        run: npx expo install expo-dev-client
+      - name: Create the Xcode project
+        run: npx expo prebuild --platform ios
+      - name: Build
+        run: |
+          set -o pipefail
+          WORKSPACE=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$(basename "$WORKSPACE" .xcworkspace)" \
+            -configuration "$CONFIGURATION" -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            | tee xcodebuild.log | grep -E '^(\*\*|.*(error|fatal error):)' || { tail -60 xcodebuild.log; exit 1; }
+      - name: Pack the IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/"$CONFIGURATION"-iphoneos/*.app Payload/
+          zip -qry HyperMarket.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HyperMarket-iPhone
+          path: mobile/HyperMarket.ipa
+          if-no-files-found: error
+          retention-days: 14

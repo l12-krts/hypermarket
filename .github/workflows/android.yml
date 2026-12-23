@@ -1,0 +1,55 @@
+# Builds an installable Android app. Every build has the same test key, so a new one installs over the old one.
+name: Android app
+
+on:
+  workflow_dispatch: # the button appears once this file is on the default branch; until then push a tag
+  push:
+    tags: ['android-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+    steps:
+      - name: Check the server address
+        working-directory: .
+        run: |
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::Set the repository variable EXPO_PUBLIC_API_URL to the server's https:// address (Settings > Secrets and variables > Actions > Variables)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Create the Android project
+        run: npx expo prebuild --platform android
+      - name: Build
+        working-directory: mobile/android
+        # Phones only; leaving out the emulator versions halves the build.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HyperMarket-Android
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

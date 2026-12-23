@@ -18,6 +18,7 @@ const config: ExpoConfig = {
   },
   web: { bundler: 'metro', output: 'single' },
   plugins: [
+    './plugins/withoutPushEntitlement', // must stay first
     'expo-router',
     ['expo-splash-screen', {
       image: './assets/splash.png', imageWidth: 120, backgroundColor: '#f4f5f2', dark: { backgroundColor: '#0c0d0c' },
