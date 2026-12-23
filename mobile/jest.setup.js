@@ -1,1 +1,10 @@
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+process.env.EXPO_PUBLIC_API_URL = 'https://api.test/';
+
+const mockSecure = new Map();
+jest.mock('expo-secure-store', () => ({
+  AFTER_FIRST_UNLOCK: 1,
+  getItemAsync: jest.fn(async (k) => mockSecure.get(k) ?? null),
+  setItemAsync: jest.fn(async (k, v) => void mockSecure.set(k, v)),
+  deleteItemAsync: jest.fn(async (k) => void mockSecure.delete(k)),
+}));
