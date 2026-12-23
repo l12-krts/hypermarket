@@ -90,6 +90,13 @@ def differs(a: Image.Image, b: Image.Image) -> bool:
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) > 1.5
 
 
+def fresh() -> None:
+    """Starts again from Home, so one problem doesn't hide the rest."""
+    sh(f"am force-stop {APP}")
+    sh(f"monkey -p {APP} -c android.intent.category.LAUNCHER 1")
+    time.sleep(7)
+
+
 def back() -> None:
     sh("input keyevent 4")
     time.sleep(1.5)
@@ -111,10 +118,12 @@ def main(apk: str) -> None:
     wallet = find("Κάρτες")
     if wallet:
         film("02-wallet-opens", f"input tap {wallet[0]} {wallet[1]}")
+        time.sleep(4)  # the emulator draws without a graphics chip
         shot("03-wallet")
         size = list(map(int, re.findall(r"\d+", sh("wm size"))))[-2:]
         w, h = size
         film("04-swipe-cards", f"input swipe {int(w * .8)} {int(h * .36)} {int(w * .3)} {int(h * .36)} 180")
+        shot("04b-after-swipe")
         film("05-card-rises", f"input tap {w // 2} {int(h * .36)}")
         shot("06-barcode")
         tap("Πλήρης φωτεινότητα", 2, last=True)
@@ -123,21 +132,24 @@ def main(apk: str) -> None:
         back()
         film("08-wallet-closes", "input keyevent 4")
         shot("09-home-again")
-    tap("Ειδοποιήσεις")
+    fresh()
+    tap("Ειδοποιήσεις.*")
     shot("10-alerts")
     tap("Παρακολουθώ")
     shot("11-watching")
     back()
-    tap("Προσφορές.*", last=True)
+    fresh()
+    tap("Προσφορές", last=True)
     shot("12-deals")
     tap("Πόντοι")
     shot("13-points")
     tap("Φυλλάδια")
     shot("14-flyers")
-    if at := find("ΑΒ Βασιλόπουλος, .*"):
+    if at := find("(?:ΑΒ|AB) Βασιλόπουλος, .*"):
         film("15-flyer-opens", f"input tap {at[0]} {at[1]}")
         shot("16-flyer")
         back()
+    fresh()
     tap("Λίστα.*", last=True)
     shot("17-list")
     tap("Μασούτης.*")
@@ -145,10 +157,11 @@ def main(apk: str) -> None:
     tap("Αναζήτηση", last=True)
     shot("19-search")
     tap("Αναζήτηση", last=True)
-    sh("input text gala")
+    sh("input text milk")
     time.sleep(3)
     shot("20-results-keyboard")
-    back()
+    sh("input keyevent 111")
+    time.sleep(1)
     tap("Γάλα.*")
     shot("21-product")
     size = list(map(int, re.findall(r"\d+", sh("wm size"))))[-2:]
@@ -156,6 +169,7 @@ def main(apk: str) -> None:
     time.sleep(1.5)
     shot("22-product-full")
     back()
+    fresh()
     sh("cmd uimode night yes")
     time.sleep(2)
     tap("Αρχική", last=True)
