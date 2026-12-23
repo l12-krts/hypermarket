@@ -18,3 +18,10 @@ frontend/dev-dist/
 # OS / editors
 .DS_Store
 Thumbs.db
+
+# Native app
+mobile/node_modules/
+mobile/.expo/
+mobile/ios/
+mobile/android/
+mobile/dist/
